@@ -46,8 +46,3 @@ const ICON={back:'M15 4l-8 8 8 8',next:'M9 4l8 8-8 8',home:'M3 11.500L12 4l9 7.5
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 function modal(html,cls=''){closeModal();const m=h(`<div class="veil"><div class="box ${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`),was=document.activeElement;$('#modal').append(m);m.addEventListener('pointerdown',e=>{if(e.target===m)closeModal()});m.back=was;$('.box',m).focus();return $('.box',m)}
 function closeModal(){const m=$('#modal').firstElementChild;if(m){m.remove();try{m.back&&m.back.focus()}catch(e){}}}
-/* a light grown-up check: keeps little fingers out, it is not a password */
-let ADULT=(()=>{try{return sessionStorage.getItem('deen-adult')==='1'}catch(e){return false}})();
-function grownUp(why,then){if(ADULT)return then();const a=12+(Math.random()*7|0),b=6+(Math.random()*4|0);
-  const m=modal(`<h2>Ask a grown-up</h2><p>${why}</p><form><label for="ga">Grown-ups: what is <b>${a} × ${b}</b>?</label><input id="ga" inputmode="numeric" autocomplete="off" maxlength="4"><p class="err" role="alert"></p><div class="row"><button type="button" class="btn ghost" data-x>Go back</button><button class="btn">Open</button></div></form>`);
-  $('[data-x]',m).onclick=closeModal;$('input',m).focus();$('form',m).onsubmit=e=>{e.preventDefault();if(+$('input',m).value===a*b){ADULT=true;try{sessionStorage.setItem('deen-adult','1')}catch(e){}closeModal();renderBar();then()}else{$('.err',m).textContent='Not quite. Please ask a grown-up to help.';$('input',m).select()}}}
