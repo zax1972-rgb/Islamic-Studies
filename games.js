@@ -19,7 +19,7 @@ const G={
 };
 const LIST=[
  {id:'flash',n:'Flashcards',p:'e_lightbulb',d:'Flip and learn',ok:()=>1,run:flash},
- {id:'pics',n:'Find the picture',p:'u_1f50e',d:'Look carefully',ok:L=>YEAR<=3&&G.pics(L).length>=5,run:findPic},
+ {id:'pics',n:'Find the picture',p:'u_1f50e',d:'Look carefully',ok:L=>YEAR<=3&&!L.wor&&G.pics(L).length>=5,run:findPic},
  {id:'mem',n:'Memory',p:'u_1f9e9',d:'Turn over two cards',ok:()=>1,run:memory},
  {id:'pop',n:'Balloon pop',p:'u_1f388',d:'Pop the right word',ok:()=>1,run:L=>balloons},
  {id:'catch',n:'Lantern catch',p:'u_1f3ee',d:'Move the basket',ok:()=>1,run:catcher},
@@ -35,10 +35,10 @@ LIST[3].run=balloons;
 let stopG=null;
 function finish(L,g,box,score,tot,extra=''){S.played[L.id]=S.played[L.id]||{};const pc=tot?score/tot:1,st=pc>=.85?3:pc>=.55?2:1;S.played[L.id][g.id]=Math.max(S.played[L.id][g.id]||0,st);save();sfx.win();if(st>1)confetti();
   const m=['Good try! Have another go and see if you can beat it.','Well done! You know a lot already.','MashaAllah! That was excellent.'][st-1];
-  box.innerHTML='';box.append(h(`<div class="fin">${starRow(st,'huge')}<h2>${m}</h2>${tot?`<p>You got <b>${score}</b> out of <b>${tot}</b>.</p>`:''}${extra}<div class="row"><button class="btn" id="ag">${ic('re')}<span>Play again</span></button><a class="btn ghost" href="#/l/${L.id}">Choose another game</a></div></div>`));$('#ag',box).onclick=()=>startGame(L,g,box);say(m)}
+  box.innerHTML='';box.append(h(`<div class="fin">${starRow(st,'huge')}<h2>${m}</h2>${tot?`<p>You got <b>${score}</b> out of <b>${tot}</b>.</p>`:''}${extra}<div class="row"><button class="btn" id="ag">${ic('re')}<span>Play again</span></button><a class="btn ghost" href="${base(L)}">Choose another game</a></div></div>`));$('#ag',box).onclick=()=>startGame(L,g,box);say(m)}
 function startGame(L,g,box){if(stopG)stopG();stopG=null;box.innerHTML='';g.run(L,g,box)}
-function gamePage(L,id,root){const g=LIST.find(x=>x.id===id);if(!g||!g.ok(L)){location.hash='#/l/'+L.id;return}
-  root.innerHTML=`<section class="game g-${id}" data-pal="${L.pal}"><div class="gtop"><a class="round" href="#/l/${L.id}" aria-label="Back to the lesson">${ic('back')}</a><h1>${pic(g.p)}${g.n}</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;startGame(L,g,$('.gbox',root))}
+function gamePage(L,id,root){const g=LIST.find(x=>x.id===id);if(!g||!g.ok(L)){location.hash=base(L);return}
+  root.innerHTML=`<section class="game g-${id}" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Back to the lesson">${ic('back')}</a><h1>${pic(g.p)}${g.n}</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;startGame(L,g,$('.gbox',root))}
 const bar=(n,t,s)=>`<div class="gb"><span class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><b>${s??''}</b></div>`;
 
 /* 1 flashcards */
@@ -53,7 +53,7 @@ function memory(L,g,box){const pr=L.wd.slice(0,4);const m=YEAR>2?G.match(L).filt
 /* word prompts for the two moving games */
 function prompts(L,n){const w=L.wd,pool=[...new Set(near(L).map(x=>x[0]).filter(x=>x.length<18&&!w.some(y=>y[0]===x)))];const a=shuf(w).map(([x,m])=>({q:cap(m),r:x,o:[...w.filter(y=>y[0]!==x).map(y=>y[0]),...shuf(pool).slice(0,2)]}));
   const b=G.qs(L).filter(q=>!/^Which word/.test(q.q)&&q.o.every(x=>x[1].length<24)).map(q=>({q:q.q,r:q.o[0][1],o:q.o.slice(1).map(x=>x[1])}));return shuf([...a,...shuf(b)].slice(0,n))}
-function near(L){const a=DATA[YEAR]||[],i=a.findIndex(x=>x.id===L.id);return [...(a[i-1]?.wd||[]),...(a[i+1]?.wd||[]),...(a[i+2]?.wd||[])]}
+function near(L){const a=LSET||[],i=a.findIndex(x=>x.id===L.id);return [...(a[i-1]?.wd||[]),...(a[i+1]?.wd||[]),...(a[i+2]?.wd||[])]}
 /* 4 balloon pop */
 function balloons(L,g,box){const q=prompts(L,8),C=['#ff6b57','#12a5b5','#7b4fd0','#2fa866','#e2457a'];let i=0,s=0,raf=0,alive=true;stopG=()=>{alive=false;cancelAnimationFrame(raf)};
   const show=()=>{cancelAnimationFrame(raf);if(!alive)return;if(i>=q.length)return finish(L,g,box,s,q.length);let first=true;const p=q[i],o=shuf([p.r,...shuf(p.o).slice(0,YEAR<3?2:3)]);box.innerHTML=bar(i,q.length,s);const e=h(`<div class="pop"><h2 class="pr">${esc(p.q)}</h2><div class="sky">${o.map((x,j)=>`<button class="bal" style="--c:${C[j]};left:${(j+.5)/o.length*100}%"><span>${esc(x)}</span><i></i></button>`).join('')}</div></div>`);box.append(e);say(p.q);
@@ -104,6 +104,6 @@ function search(L,g,box){const N=YEAR<3?8:10,ws=G.letters(L,N-1).slice(0,6);for(
 
 /* Lesson Challenge: every question must be answered correctly. Missed ones come back. */
 function challenge(L,root){let q=shuf(G.qs(L)).slice(0,10);const tot=q.length;let first=0,done=0,again=new Set();
-  root.innerHTML=`<section class="game chal" data-pal="${L.pal}"><div class="gtop"><a class="round" href="#/l/${L.id}" aria-label="Leave the challenge">${ic('x')}</a><h1>${pic('u_1f3c6')}Lesson Challenge</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;const box=$('.gbox',root);
+  root.innerHTML=`<section class="game chal" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Leave the challenge">${ic('x')}</a><h1>${pic('u_1f3c6')}Lesson Challenge</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;const box=$('.gbox',root);
   const show=()=>{if(!q.length)return win();const x=q.shift();box.innerHTML=bar(done,tot,`${done}/${tot}`);const w=h('<div></div>'),nx=h(`<div class="after" hidden><p class="foot"></p><button class="btn big">${'Next'}</button></div>`);w.append(quiz(x,ok=>{const f=$('.foot',nx);nx.hidden=false;if(ok){done++;if(!again.has(x))first++;f.textContent=x.f||['Correct!','Yes, well done!','That’s right!'][Math.random()*3|0]}else{again.add(x);q.push(x);f.textContent='The green one is right. You’ll see this question again.'}$('.dots',box).children[done-1]?.classList.toggle('on',true);$('button',nx).focus()}));$('button',nx).onclick=show;w.append(nx);box.append(w)};
-  const win=()=>{const pc=first/tot,st=pc>=.9?3:pc>=.6?2:1,was=S.stars[L.id]||0;S.stars[L.id]=Math.max(was,st);save();renderBar();sfx.win();confetti(110);box.innerHTML='';box.append(h(`<div class="fin lit">${lantern(true,L.n,'grow')}<h2>${was?'You did it again!':'You lit the lantern!'}</h2>${starRow(st,'huge')}<p>You got <b>${first}</b> of <b>${tot}</b> right first time, and finished them all.</p>${st<3?'<p>Try again any time to earn more stars.</p>':''}<p class="stk">${pic(L.e[0]||'e_star')}<span>${was?'This sticker is in your book.':'New sticker for your book!'}</span></p><div class="row"><a class="btn" href="#/y/${YEAR}">Back to the trail</a><button class="btn ghost" id="ag">Try again</button></div></div>`));$('#ag',box).onclick=()=>challenge(L,root);say(was?'You did it again!':'You lit the lantern!')};show()}
+  const win=()=>{const pc=first/tot,st=pc>=.9?3:pc>=.6?2:1,was=S.stars[L.id]||0;S.stars[L.id]=Math.max(was,st);save();renderBar();sfx.win();confetti(110);box.innerHTML='';box.append(h(`<div class="fin lit">${lantern(true,L.n,'grow')}<h2>${was?'You did it again!':'You lit the lantern!'}</h2>${starRow(st,'huge')}<p>You got <b>${first}</b> of <b>${tot}</b> right first time, and finished them all.</p>${st<3?'<p>Try again any time to earn more stars.</p>':''}${L.wor?'':`<p class="stk">${pic(L.e[0]||'e_star')}<span>${was?'This sticker is in your book.':'New sticker for your book!'}</span></p>`}<div class="row"><a class="btn" href="${L.wor?'#/worship':'#/y/'+YEAR}">${L.wor?'Back to the guides':'Back to the trail'}</a><button class="btn ghost" id="ag">Try again</button></div></div>`));$('#ag',box).onclick=()=>challenge(L,root);say(was?'You did it again!':'You lit the lantern!')};show()}

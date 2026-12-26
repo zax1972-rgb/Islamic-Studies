@@ -11,6 +11,12 @@ const KEY='deen-explorers-1';
 const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   return Object.assign({year:0,stars:{},seen:{},played:{},snd:1,read:null},d)})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let LSET=null;                     // the list the open lesson belongs to
+const base=L=>`#/${L.wor?'w':'l'}/${L.id}`;
+/* schools of thought: the How to Worship guides change with this switch */
+const SCHOOLS=[['hanafi','Hanafi'],['maliki','Maliki'],['shafii','Shafi’i'],['hanbali','Hanbali']];
+/* {$:[a,b,c,d]} holds one version for each school; null means the school leaves it out */
+function pick(o,s){if(Array.isArray(o)){const r=o.map(x=>pick(x,s));return o.some(x=>x&&typeof x==='object'&&x.$)?r.filter(x=>x!==null):r}if(o&&typeof o==='object'){if(o.$)return pick(o.$[s],s);const r={};for(const k in o)r[k]=pick(o[k],s);return r}return o}
 let YEAR=1;                       // the year of the page being shown
 const readOn=()=>S.read===null?YEAR<=2:!!S.read;
 /* ---------- sound effects (short notes only, no music) ---------- */
