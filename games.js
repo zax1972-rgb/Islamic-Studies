@@ -5,6 +5,7 @@ const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const SACRED=/^A[lrs]-|\(AS\)|Allah|Prophet|Messenger|Tawheed|Tawhid|Iman|Islam|Qur|Salah|Ka’bah|Jannah|Sunnah|Jibril|Mikail|Israfil|Halimah|Creator/;
 const G={
  words:L=>L.wd,
+ gaps:L=>L.s.filter(s=>s.k==='RD'&&s.p.split('*').length>2),
  qs(L,all){const out=L.q.map(q=>({q:q[0],o:q.slice(1).map(t=>[0,t])}));
    for(const s of L.s)if(s.k==='Q'&&!s.x)out.push({q:s.t,o:[s.i[s.ok],...s.i.filter((_,i)=>i!==s.ok)],f:s.f});
    const w=L.wd;for(const [a,m] of shuf(w).slice(0,all?4:2))out.push({q:`Which word means “${m}”?`,o:[[0,a],...shuf(w.filter(x=>x[0]!==a)).slice(0,2).map(x=>[0,x[0]])]});return out},
@@ -17,28 +18,47 @@ const G={
  letters(L,max){const o=[];const add=w=>{const c=w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase();if(c.length>2&&c.length<=max&&!o.some(x=>x.w===c))o.push({w:c,m:''})};
    for(const [w,m] of L.wd){const n=o.length;if(!/\(/.test(w)&&w.split(/\s+/).length<3)add(w);if(o.length>n)o[n].m=m,o[n].show=w}return o}
 };
+/* y: the years that see each activity. n2 and d2: names used from Year 8 */
 const LIST=[
- {id:'flash',n:'Flashcards',p:'e_lightbulb',d:'Flip and learn',ok:()=>1,run:flash},
+ {id:'flash',n:'Flashcards',n2:'Key terms',d2:'Recall each meaning',p:'e_lightbulb',d:'Flip and learn',ok:()=>1,run:flash},
  {id:'pics',n:'Find the picture',p:'u_1f50e',d:'Look carefully',ok:L=>YEAR<=3&&!L.wor&&G.pics(L).length>=5,run:findPic},
- {id:'mem',n:'Memory',p:'u_1f9e9',d:'Turn over two cards',ok:()=>1,run:memory},
- {id:'pop',n:'Balloon pop',p:'u_1f388',d:'Pop the right word',ok:()=>1,run:L=>balloons},
- {id:'catch',n:'Lantern catch',p:'u_1f3ee',d:'Move the basket',ok:()=>1,run:catcher},
- {id:'race',n:'Camel race',p:'u_1f42a',d:'Answer to run',ok:()=>1,run:race},
- {id:'tf',n:'True or not?',p:'u_2705',d:'Quick thinking',ok:()=>1,run:trueFalse},
- {id:'match',n:'Match up',p:'u_1f517',d:'Find the partner',ok:L=>G.match(L).length>=3,run:matchUp},
- {id:'sort',n:'Sort it',p:'u_1f9fa',d:'Which side?',ok:L=>G.sorts(L).length,run:sortGame},
- {id:'order',n:'Put in order',p:'u_1f522',d:'First, next, last',ok:L=>G.orders(L).length,run:order},
- {id:'build',n:'Word builder',p:'u_1f524',d:'Spell it out',ok:L=>G.letters(L,11).length>=2,run:builder},
- {id:'search',n:'Word search',p:'e_pencil',d:'Hunt for words',ok:L=>G.letters(L,9).length>=3,run:search}
+ {id:'mem',n:'Memory',p:'u_1f9e9',d:'Turn over two cards',y:[1,7],ok:()=>1,run:memory},
+ {id:'pop',n:'Balloon pop',p:'u_1f388',d:'Pop the right word',y:[1,6],ok:()=>1,run:(...a)=>balloons(...a)},
+ {id:'catch',n:'Lantern catch',p:'u_1f3ee',d:'Move the basket',y:[1,6],ok:()=>1,run:catcher},
+ {id:'race',n:'Camel race',p:'u_1f42a',d:'Answer to run',y:[1,7],ok:()=>1,run:race},
+ {id:'cloze',n:'Complete the text',d2:'Restore the missing terms',p:'e_pencil',d:'Fill the gaps',y:[7,10],ok:L=>G.gaps(L).length>1,run:cloze},
+ {id:'timed',n:'Timed round',d2:'Answer against the clock',p:'u_23f0',d:'Beat the clock',y:[8,10],ok:()=>1,run:timedRound},
+ {id:'tf',n:'True or not?',n2:'Claim check',d2:'Accurate or not?',p:'u_2705',d:'Quick thinking',ok:()=>1,run:trueFalse},
+ {id:'match',n:'Match up',n2:'Match',d2:'Pair ideas',p:'u_1f517',d:'Find the partner',ok:L=>G.match(L).length>=3,run:matchUp},
+ {id:'sort',n:'Sort it',n2:'Classify',d2:'Sort the evidence',p:'u_1f9fa',d:'Which side?',ok:L=>G.sorts(L).length,run:sortGame},
+ {id:'order',n:'Put in order',n2:'Sequence',d2:'Rebuild the order',p:'u_1f522',d:'First, next, last',ok:L=>G.orders(L).length,run:order},
+ {id:'build',n:'Word builder',p:'u_1f524',d:'Spell it out',y:[1,6],ok:L=>G.letters(L,11).length>=2,run:builder},
+ {id:'search',n:'Word search',p:'u_1f50e',d:'Hunt for words',y:[1,7],ok:L=>G.letters(L,9).length>=3,run:search},
+ {id:'case',n:'Case study',p:'u_1f50e',d:'Decide and compare',y:[7,9],ok:L=>L.s.some(s=>s.k==='CS'),run:(L,g,b)=>single(L,g,b,'CS')},
+ {id:'weigh',n:'Weigh it up',p:'u_2696',d:'Test your view',y:[8,10],ok:L=>L.s.some(s=>s.k==='WU'),run:(L,g,b)=>single(L,g,b,'WU')},
+ {id:'write',n:'Written answer',p:'u_1f4dc',d:'Write, then mark it',y:[7,10],ok:L=>L.s.some(s=>s.k==='EX'),run:(L,g,b)=>single(L,g,b,'EX')}
 ];
-LIST[3].run=balloons;
+const gamesFor=L=>LIST.filter(g=>(!g.y||(YEAR>=g.y[0]&&YEAR<=g.y[1]))&&g.ok(L));
+const gname=g=>YEAR>7&&g.n2||g.n;
+/* a case, a debate statement or a written answer, opened by itself */
+function single(L,g,box,k){const d=L.s.find(s=>s.k===k),done=n=>{S.played[L.id]=S.played[L.id]||{};S.played[L.id][g.id]=Math.max(S.played[L.id][g.id]||0,n);save()};const x=STEP[k](d,L,f=>done(k==='CS'&&!f?2:3));box.innerHTML='';box.append(x.el);if(k==='EX')$('#ck',x.el).addEventListener('click',()=>{if(!$('.ms',x.el).hidden)done(2)});say(x.say)}
+/* gap-fill, made from the lesson's own reading */
+function cloze(L,g,box){const q=shuf(G.gaps(L)).slice(0,3);let i=0,s=0,t=0;const show=()=>{if(i>=q.length)return finish(L,g,box,s,t);const parts=q[i].p.split('*'),words=parts.filter((_,k)=>k%2),n=words.length,extra=shuf([...new Set(G.gaps(L).flatMap(r=>r.p.split('*').filter((_,k)=>k%2)))].filter(w=>!words.includes(w))).slice(0,Math.max(2,4-n));t+=n;let cur=0;const miss=new Set();box.innerHTML=bar(i,q.length);
+  const e=h(`<div class="cz"><h2 class="pr">${esc(q[i].t)}</h2><p class="ctext">${parts.map((x,k)=>k%2?`<button class="gap" data-w="${esc(x)}" aria-label="Gap ${(k+1)/2}"></button>`:esc(x)).join('')}</p><div class="bank">${shuf([...words,...extra]).map(w=>`<button class="btn small ghost">${esc(w)}</button>`).join('')}</div></div>`),P=$$('.gap',e);
+  const mark=()=>P.forEach((p,k)=>p.classList.toggle('cur',k===cur));P.forEach((p,k)=>p.onclick=()=>{if(!p.textContent){cur=k;mark()}});
+  $$('.bank button',e).forEach(b=>b.onclick=()=>{const p=P[cur];if(!p)return;if(b.textContent===p.dataset.w){p.textContent=p.dataset.w;p.classList.add('in');b.disabled=true;if(!miss.has(cur))s++;sfx.yes();cur=P.findIndex(x=>!x.textContent);mark();if(cur<0){const nx=h('<div class="row"><button class="btn">Next</button></div>');$('button',nx).onclick=()=>{i++;show()};e.append(nx);$('button',nx).focus()}}else{miss.add(cur);sfx.no();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast('Not there. Read the sentence again.')}});mark();box.append(e)};show()}
+/* questions against the clock */
+function timedRound(L,g,box){const q=shuf(G.qs(L,1)),secs=YEAR>9?60:YEAR>8?75:90;let k=0,s=0,n=0,on=true,end=Date.now()+secs*1000;box.innerHTML='';const e=h('<div class="tr2"><div class="tb"><i></i><b></b></div><div class="qz"></div></div>'),b=$('b',e),bi=$('i',e),qz=$('.qz',e);box.append(e);
+  const iv=setInterval(()=>{if(!e.isConnected){on=false;return clearInterval(iv)}const r=Math.max(0,end-Date.now());b.textContent=Math.ceil(r/1000)+' s';bi.style.width=r/secs/10+'%';if(!r)over()},200);stopG=()=>{on=false;clearInterval(iv)};
+  const over=()=>{if(!on)return;stopG();finish(L,g,box,s,n)};const ask=()=>{if(!on)return;if(k>=q.length)return over();qz.innerHTML='';qz.append(quiz(q[k++],ok=>{n++;if(ok)s++;setTimeout(ask,ok?500:1800)}))};ask()}
+
 let stopG=null;
 function finish(L,g,box,score,tot,extra=''){S.played[L.id]=S.played[L.id]||{};const pc=tot?score/tot:1,st=pc>=.85?3:pc>=.55?2:1;S.played[L.id][g.id]=Math.max(S.played[L.id][g.id]||0,st);save();sfx.win();if(st>1)confetti();
-  const m=['Good try! Have another go and see if you can beat it.','Well done! You know a lot already.','MashaAllah! That was excellent.'][st-1];
-  box.innerHTML='';box.append(h(`<div class="fin">${starRow(st,'huge')}<h2>${m}</h2>${tot?`<p>You got <b>${score}</b> out of <b>${tot}</b>.</p>`:''}${extra}<div class="row"><button class="btn" id="ag">${ic('re')}<span>Play again</span></button><a class="btn ghost" href="${base(L)}">Choose another game</a></div></div>`));$('#ag',box).onclick=()=>startGame(L,g,box);say(m)}
+  const m=['Good try! Have another go and see if you can beat it.','Well done! You know a lot already.','MashaAllah! That was excellent.'][st-1],mm=['Worth another look at the reading, then try again.','Good. You have most of this.','Excellent, mashaAllah.'];const m2=YEAR>7?mm[st-1]:m;
+  box.innerHTML='';box.append(h(`<div class="fin">${starRow(st,'huge')}<h2>${m2}</h2>${tot?`<p>You got <b>${score}</b> out of <b>${tot}</b>.</p>`:''}${extra}<div class="row"><button class="btn" id="ag">${ic('re')}<span>${YEAR>7?'Try again':'Play again'}</span></button><a class="btn ghost" href="${base(L)}">${YEAR>7?'More practice':'Choose another game'}</a></div></div>`));$('#ag',box).onclick=()=>startGame(L,g,box);say(m)}
 function startGame(L,g,box){if(stopG)stopG();stopG=null;box.innerHTML='';g.run(L,g,box)}
-function gamePage(L,id,root){const g=LIST.find(x=>x.id===id);if(!g||!g.ok(L)){location.hash=base(L);return}
-  root.innerHTML=`<section class="game g-${id}" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Back to the lesson">${ic('back')}</a><h1>${pic(g.p)}${g.n}</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;startGame(L,g,$('.gbox',root))}
+function gamePage(L,id,root){const g=LIST.find(x=>x.id===id);if(!gamesFor(L).includes(g)){location.hash=base(L);return}
+  root.innerHTML=`<section class="game g-${id}" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Back to the lesson">${ic('back')}</a><h1>${pic(g.p)}${gname(g)}</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;startGame(L,g,$('.gbox',root))}
 const bar=(n,t,s)=>`<div class="gb"><span class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><b>${s??''}</b></div>`;
 
 /* 1 flashcards */
@@ -103,7 +123,7 @@ function search(L,g,box){const N=YEAR<3?8:10,ws=G.letters(L,N-1).slice(0,6);for(
   grid.onkeydown=ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;ev.preventDefault();const i=+ev.target.dataset.i;if(tapA>=0&&tapA!==i){if(!check(line(tapA,i)))sfx.no();paint([]);tapA=-1}else{tapA=i;paint([i])}};box.append(e)}
 
 /* Lesson Challenge: every question must be answered correctly. Missed ones come back. */
-function challenge(L,root){let q=shuf(G.qs(L)).slice(0,10);const tot=q.length;let first=0,done=0,again=new Set();
-  root.innerHTML=`<section class="game chal" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Leave the challenge">${ic('x')}</a><h1>${pic('u_1f3c6')}Lesson Challenge</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;const box=$('.gbox',root);
+function challenge(L,root){let q=shuf(G.qs(L)).slice(0,YEAR>8?12:10);const tot=q.length;let first=0,done=0,again=new Set();
+  root.innerHTML=`<section class="game chal" data-pal="${L.pal}"><div class="gtop"><a class="round" href="${base(L)}" aria-label="Leave">${ic('x')}</a><h1>${pic('u_1f3c6')}${YEAR>8?'Lesson test':'Lesson Challenge'}</h1><span class="gl">${esc(L.t)}</span></div><div class="gbox"></div></section>`;const box=$('.gbox',root);
   const show=()=>{if(!q.length)return win();const x=q.shift();box.innerHTML=bar(done,tot,`${done}/${tot}`);const w=h('<div></div>'),nx=h(`<div class="after" hidden><p class="foot"></p><button class="btn big">${'Next'}</button></div>`);w.append(quiz(x,ok=>{const f=$('.foot',nx);nx.hidden=false;if(ok){done++;if(!again.has(x))first++;f.textContent=x.f||['Correct!','Yes, well done!','That’s right!'][Math.random()*3|0]}else{again.add(x);q.push(x);f.textContent='The green one is right. You’ll see this question again.'}$('.dots',box).children[done-1]?.classList.toggle('on',true);$('button',nx).focus()}));$('button',nx).onclick=show;w.append(nx);box.append(w)};
-  const win=()=>{const pc=first/tot,st=pc>=.9?3:pc>=.6?2:1,was=S.stars[L.id]||0;S.stars[L.id]=Math.max(was,st);save();renderBar();sfx.win();confetti(110);box.innerHTML='';box.append(h(`<div class="fin lit">${lantern(true,L.n,'grow')}<h2>${was?'You did it again!':'You lit the lantern!'}</h2>${starRow(st,'huge')}<p>You got <b>${first}</b> of <b>${tot}</b> right first time, and finished them all.</p>${st<3?'<p>Try again any time to earn more stars.</p>':''}${L.wor?'':`<p class="stk">${pic(L.e[0]||'e_star')}<span>${was?'This sticker is in your book.':'New sticker for your book!'}</span></p>`}<div class="row"><a class="btn" href="${L.wor?'#/worship':'#/y/'+YEAR}">${L.wor?'Back to the guides':'Back to the trail'}</a><button class="btn ghost" id="ag">Try again</button></div></div>`));$('#ag',box).onclick=()=>challenge(L,root);say(was?'You did it again!':'You lit the lantern!')};show()}
+  const win=()=>{const pc=first/tot,st=pc>=.9?3:pc>=.6?2:1,was=S.stars[L.id]||0;S.stars[L.id]=Math.max(was,st);save();renderBar();sfx.win();confetti(110);box.innerHTML='';box.append(h(`<div class="fin lit">${YEAR>8?'':lantern(true,L.n,'grow')}<h2>${YEAR>8?'Lesson complete':was?'You did it again!':'You lit the lantern!'}</h2>${starRow(st,'huge')}<p>You got <b>${first}</b> of <b>${tot}</b> right first time, and finished them all.</p>${st<3?`<p>${YEAR>8?'Retake it any time to reach a higher level.':'Try again any time to earn more stars.'}</p>`:''}${L.wor||YEAR>8?'':`<p class="stk">${pic(L.e[0]||'e_star')}<span>${was?'This sticker is in your book.':'New sticker for your book!'}</span></p>`}<div class="row"><a class="btn" href="${L.wor?'#/worship':'#/y/'+YEAR}">${L.wor?'Back to the guides':YEAR>8?'Back to the course':'Back to the trail'}</a><button class="btn ghost" id="ag">Try again</button></div></div>`));$('#ag',box).onclick=()=>challenge(L,root);say(YEAR>8?'Lesson complete':was?'You did it again!':'You lit the lantern!')};show()}
