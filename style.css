@@ -159,7 +159,7 @@ button.card{transition:transform .15s}button.card:hover{transform:translateY(-3p
 .yb .lan.real b,.yb .lan.im b{top:59%;bottom:auto;left:0;right:0;transform:translateY(-50%);background:none;border:0;font:700 26px/1 var(--hd);color:#fff;text-shadow:0 1px 5px #000,0 0 8px #000}
 /* year tiles: 9:16 pictures with the lantern in them, cartoon in Year 1 to photograph in Year 10 */
 .yb{position:relative;isolation:isolate;overflow:hidden;justify-content:flex-end;aspect-ratio:9/16;padding:10px 10px 14px;background:#0c1436 var(--gar) center/cover;box-shadow:0 0 0 1px #ffffff2e}.yb:hover{background:#0c1436 var(--gar) center/cover}.yb.me{background:#0c1436 var(--gar) center/cover;box-shadow:0 0 0 5px var(--gold)}
-.yb:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 50% 30%,#ffc65a80,#ff9a2c38 34%,transparent 66%);mix-blend-mode:screen;opacity:calc(.12 + var(--i)*.045);animation:flick 4s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}.yb:hover:before{opacity:1;animation:none}
+.yb:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 50% 30%,#ffc65a80,#ff9a2c38 34%,transparent 66%);mix-blend-mode:screen;opacity:calc(var(--i)*.05);animation:flick 4s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}.yb:hover:before{opacity:1;animation:none}
 .yb:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 54%,#0a1030b8 74%,#0a1030e6)}
 .yb .num{position:absolute;left:0;right:0;top:30%;transform:translateY(-50%);text-align:center;font:700 2rem/1 var(--hd);color:#4a2500;text-shadow:0 0 4px #fff3c4,0 0 8px #fff3c4,0 0 12px #fff3c4}
 .yb>b,.yb small{text-shadow:0 1px 3px #000,0 0 8px #0a1030}.yb small{color:#fff;min-height:2.6em}
