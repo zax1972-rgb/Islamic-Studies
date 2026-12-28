@@ -1,4 +1,4 @@
-# Deen Adventurers
+# Deen Explorers
 
 Interactive Islamic Studies lessons, games and quizzes for Years 1 to 10 (302 lessons).
 
