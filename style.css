@@ -242,3 +242,5 @@ button.card{transition:transform .15s}button.card:hover{transform:translateY(-3p
 
 .homeb{display:inline-flex;align-items:center;gap:7px}.homeb svg{width:20px;height:20px}@media(max-width:600px){.homeb span{display:none}.homeb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important}#bar:has(.homeb) .logo{display:none}}
 .node .lan.real+.stars{margin-top:9px}@media(max-width:600px){#bar nav{gap:5px!important}#bar .round,.homeb{width:40px!important;height:40px!important}#bar .chip:not(.homeb){padding:8px 11px}}@media(max-width:380px){#bar .chip:not(.homeb){padding:8px 7px;font-size:.88rem}}@media(min-width:601px) and (max-width:820px){#bar .logo span{display:none}}
+/* Next, once the answer is showing */
+.nx{justify-content:center;margin-top:18px}.ws .nx{grid-column:1/-1}.sky .nx{position:absolute;left:0;right:0;bottom:18px;margin:0;z-index:5;cursor:auto}
