@@ -9,6 +9,8 @@ function covers(root,sel,texts,onAll){const els=$$(sel,root);let n=0;
   els.forEach((e,i)=>{e.classList.add('shut');e.setAttribute('aria-label','Hidden. Tap to open.');e.addEventListener('click',()=>{if(!open(i)){sfx.tick();say(texts[i],YEAR<=2)}})});
   return ()=>{const i=els.findIndex(e=>e.classList.contains('shut'));if(i<0)return false;open(i);if(!calm())els[i].scrollIntoView({block:'nearest',behavior:'smooth'});return true}}
 const STEP={
+ /* one page of a story: a scene with objects only. Prophets and Companions are never drawn */
+ ST(d){const el=h(`<figure class="story"><div class="sc" style="background-image:url(${SRC('bg_'+d.sc)})" aria-hidden="true">${d.e.map((e,i)=>`<span style="--i:${i}">${pic(e)}</span>`).join('')}</div><figcaption>${esc(d.x)}</figcaption></figure>`);return{el,next:()=>false,hint:'',say:d.x}},
  C(d){const k=d.i.length,el=h(`<div class="cards n${Math.min(k,8)}">${d.i.map(i=>`<button class="card">${face(i)}</button>`).join('')}</div>`);return{el,next:covers(el,'.card',d.i.map(itemText)),hint:'Tap a card to open it'}},
  P(d){const el=h(`<div><ol class="steps n${d.i.length}">${d.i.map((i,j)=>`<li><button class="card"><b class="no">${j+1}</b>${face(i)}</button></li>`).join('')}</ol>${d.f?`<p class="foot" hidden>${esc(d.f)}</p>`:''}</div>`);
    const f=$('.foot',el);return{el,next:covers(el,'.card',d.i.map(itemText),()=>{if(f)f.hidden=false}),hint:'Open the steps in order'}},
@@ -63,7 +65,7 @@ STEP.EX=(d,L)=>{S.ans=S.ans||{};const id=L.id,twelve=d.m===12,el=h(`<div class="
   $$('.tk',el).forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');tot()});return{el,next:()=>false,hint:'',say:d.q}};
 const VERB2={C:'Overview',P:'Process',O:'Cycle',B:'Key points',H:'Concept map',N:'Spectrum',U:'Structure',W:'Compare',R:'Think, then check',X:'Analysis',D:'Discussion',Z:'Task',Q:'Check',V:'Fact check',S:'Classify'};
 const verb=k=>(YEAR>7&&VERB2[k])||VERB[k];
-const VERB={RD:'In depth',CS:'Case study',WU:'Both sides',EX:'Write',I:'Do this',C:'Discover',P:'Step by step',O:'Round and round',B:'Find out',H:'Mind map',N:'On a scale',U:'Build it',T:'Timeline',W:'Compare',R:'What goes with it?',X:'Look closely',A:'On the map',K:'Key word',Y:'From the Qur’an',J:'From the Sunnah',D:'Talk time',Z:'Have a go',Q:'Quick question',V:'True or not?',S:'Sort it'};
+const VERB={ST:'Story time',RD:'In depth',CS:'Case study',WU:'Both sides',EX:'Write',I:'Do this',C:'Discover',P:'Step by step',O:'Round and round',B:'Find out',H:'Mind map',N:'On a scale',U:'Build it',T:'Timeline',W:'Compare',R:'What goes with it?',X:'Look closely',A:'On the map',K:'Key word',Y:'From the Qur’an',J:'From the Sunnah',D:'Talk time',Z:'Have a go',Q:'Quick question',V:'True or not?',S:'Sort it'};
 function player(L,root,at=0){hush();const steps=L.s;let i=Math.min(at,steps.length),cur=null;
   root.innerHTML=`<section class="play" data-pal="${L.pal}"><div class="ptop"><a class="round" href="${base(L)}" aria-label="Leave the lesson">${ic('x')}</a><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length+2}"><i></i></div>${L.wor?`<button class="sbadge" id="sb" aria-label="School of thought. Change">${SCHOOLS[S.school][1]}</button>`:''}<button class="round" id="rd" aria-label="Read this to me">${ic('ear')}</button><button class="round" id="fs" aria-label="Full screen">${ic('full')}</button></div><div class="stage"></div><div class="pbot"><button class="btn ghost" id="pv">${ic('back')}<span>Back</span></button><p class="hint"></p><button class="btn big" id="nx"><span>Next</span>${ic('next')}</button></div></section>`;
   const st=$('.stage',root),nx=$('#nx',root),tot=steps.length+2;
@@ -76,7 +78,7 @@ function player(L,root,at=0){hush();const steps=L.s;let i=Math.min(at,steps.leng
     $('.hint',root).textContent=YEAR>8&&!$('.shut,.case',st)?'':hint;label()};
   const next=()=>{if(cur&&cur.next())return label();if(i===tot-1){location.hash=base(L);return}i++;sfx.tick();show()};
   nx.onclick=next;$('#pv',root).onclick=()=>{if(i){i--;show()}};
-  $('#rd',root).onclick=()=>say($$('.stage h1,.stage h2,.stage p:not(.ar):not(.nt),.stage .mn,.stage .cp,.stage .sb,.stage .card.w,.stage .card.m,.stage .ayah .card,.stage .tr:not(.hd) span,.stage li>span:first-child',root).filter(e=>!e.closest('.shut')&&!e.hidden).map(e=>e.textContent).join('. '),true);
+  $('#rd',root).onclick=()=>say($$('.stage h1,.stage h2,.stage p:not(.ar):not(.nt),.stage .mn,.stage .cp,.stage .sb,.stage .card.w,.stage .card.m,.stage .ayah .card,.stage .tr:not(.hd) span,.stage li>span:first-child,.stage .story figcaption',root).filter(e=>!e.closest('.shut')&&!e.hidden).map(e=>e.textContent).join('. '),true);
   const sb=$('#sb',root);if(sb)sb.onclick=()=>chooseSchool(()=>worOpen(L.id,'learn',i));
   $('#fs',root).onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():(d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():toast('Full screen isn’t available on this device.'))};
   onKey=e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i){i--;show()}};show()}

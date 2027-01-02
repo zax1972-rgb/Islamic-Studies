@@ -15,7 +15,7 @@ const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){
   return Object.assign({year:0,stars:{},seen:{},played:{},snd:1,read:null},d)})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let LSET=null;                     // the list the open lesson belongs to
-const base=L=>`#/${L.wor?'w':'l'}/${L.id}`;
+const base=L=>`#/${L.wor?'w':L.set?'s':'l'}/${L.id}`;
 /* schools of thought: the How to Worship guides change with this switch */
 const SCHOOLS=[['hanafi','Hanafi'],['maliki','Maliki'],['shafii','Shafi’i'],['hanbali','Hanbali']];
 /* {$:[a,b,c,d]} holds one version for each school; null means the school leaves it out */
